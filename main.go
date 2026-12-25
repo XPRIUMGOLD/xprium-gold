@@ -15,7 +15,7 @@ type Block struct {
 }
 
 func calculateHash(block Block) string {
-	record := fmt.Sprintf("%d|%s|%s|%s",
+	record := fmt.Sprintf("%d|%q|%q|%q",
 		block.Index,
 		block.Timestamp,
 		block.Data,
@@ -25,21 +25,45 @@ func calculateHash(block Block) string {
 	return fmt.Sprintf("%x", sha256.Sum256([]byte(record)))
 }
 
-func main() {
-	genesis := Block{
+func createGenesisBlock() Block {
+	block := Block{
 		Index:        0,
-		Timestamp:    time.Now().UTC().Format(time.RFC3339),
+		Timestamp:    "2026-12-25T05:55:34Z",
 		Data:         "XPRIUM GOLD Genesis Block",
 		PreviousHash: "0",
 	}
 
-	genesis.Hash = calculateHash(genesis)
+	block.Hash = calculateHash(block)
+	return block
+}
 
-	fmt.Println("=== XPRIUM GOLD ===")
-	fmt.Println("Genesis Block Created")
-	fmt.Println("Index:", genesis.Index)
-	fmt.Println("Timestamp:", genesis.Timestamp)
-	fmt.Println("Data:", genesis.Data)
-	fmt.Println("Previous Hash:", genesis.PreviousHash)
-	fmt.Println("Hash:", genesis.Hash)
+func createBlock(previous Block, data string) Block {
+	block := Block{
+		Index:        previous.Index + 1,
+		Timestamp:    time.Now().UTC().Format(time.RFC3339),
+		Data:         data,
+		PreviousHash: previous.Hash,
+	}
+
+	block.Hash = calculateHash(block)
+	return block
+}
+
+func main() {
+	genesis := createGenesisBlock()
+	block1 := createBlock(genesis, "XPRIUM GOLD Block 1")
+	block2 := createBlock(block1, "XPRIUM GOLD Block 2")
+
+	blockchain := []Block{genesis, block1, block2}
+
+	fmt.Println("=== XPRIUM GOLD BLOCKCHAIN ===")
+
+	for _, block := range blockchain {
+		fmt.Println("------------------------------")
+		fmt.Println("Index:", block.Index)
+		fmt.Println("Timestamp:", block.Timestamp)
+		fmt.Println("Data:", block.Data)
+		fmt.Println("Previous Hash:", block.PreviousHash)
+		fmt.Println("Hash:", block.Hash)
+	}
 }
