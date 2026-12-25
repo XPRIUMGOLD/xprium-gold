@@ -15,7 +15,7 @@ type Block struct {
 }
 
 func calculateHash(block Block) string {
-	record := fmt.Sprintf("%d|%q|%q|%q",
+	record := fmt.Sprintf("%d|%s|%s|%s",
 		block.Index,
 		block.Timestamp,
 		block.Data,
@@ -49,6 +49,35 @@ func createBlock(previous Block, data string) Block {
 	return block
 }
 
+func validateBlockchain(blockchain []Block) bool {
+	if len(blockchain) == 0 {
+		return false
+	}
+
+	if blockchain[0] != createGenesisBlock() {
+		return false
+	}
+
+	for i := 1; i < len(blockchain); i++ {
+		current := blockchain[i]
+		previous := blockchain[i-1]
+
+		if current.Index != previous.Index+1 {
+			return false
+		}
+
+		if current.Hash != calculateHash(current) {
+			return false
+		}
+
+		if current.PreviousHash != previous.Hash {
+			return false
+		}
+	}
+
+	return true
+}
+
 func main() {
 	genesis := createGenesisBlock()
 	block1 := createBlock(genesis, "XPRIUM GOLD Block 1")
@@ -59,11 +88,14 @@ func main() {
 	fmt.Println("=== XPRIUM GOLD BLOCKCHAIN ===")
 
 	for _, block := range blockchain {
-		fmt.Println("------------------------------")
+		fmt.Println("--------------------------------")
 		fmt.Println("Index:", block.Index)
 		fmt.Println("Timestamp:", block.Timestamp)
 		fmt.Println("Data:", block.Data)
 		fmt.Println("Previous Hash:", block.PreviousHash)
 		fmt.Println("Hash:", block.Hash)
 	}
+
+	fmt.Println("--------------------------------")
+	fmt.Println("Blockchain Valid:", validateBlockchain(blockchain))
 }
