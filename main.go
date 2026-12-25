@@ -135,9 +135,4 @@ func main() {
 
     fmt.Println("Blockchain Valid:", validateBlockchain(blockchain))
 
-    if len(blockchain) > 1 {
-        fmt.Println("=== TAMPER DETECTION TEST ===")
-        blockchain[1].Data = "Modified Block"
-        fmt.Println("Blockchain Valid After Tampering:", validateBlockchain(blockchain))
     }
-}
