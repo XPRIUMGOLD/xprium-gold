@@ -97,5 +97,8 @@ func main() {
 	}
 
 	fmt.Println("--------------------------------")
-	fmt.Println("Blockchain Valid:", validateBlockchain(blockchain))
+	fmt.Println("Blockchain Valid:", validateBlockchain(blockchain))    
+fmt.Println("=== TAMPER DETECTION TEST ===")
+    blockchain[1].Data = "Modified Block"
+    fmt.Println("Blockchain Valid After Tampering:", validateBlockchain(blockchain))
 }
