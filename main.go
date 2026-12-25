@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"time"
+  "encoding/json"
+    "os"
 )
 
 type Block struct {
@@ -84,6 +86,19 @@ func main() {
 	block2 := createBlock(block1, "XPRIUM GOLD Block 2")
 
 	blockchain := []Block{genesis, block1, block2}
+data, err := json.MarshalIndent(blockchain, "", "  ")
+if err != nil {
+    fmt.Println(err)
+    return
+}
+
+err = os.WriteFile("blockchain.json", data, 0644)
+if err != nil {
+    fmt.Println(err)
+    return
+}
+
+fmt.Println("Blockchain saved successfully.")
 
 	fmt.Println("=== XPRIUM GOLD BLOCKCHAIN ===")
 
