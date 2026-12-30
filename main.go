@@ -3,9 +3,8 @@ package main
 import (
 	"crypto/sha256"
 	"fmt"
+	"os"
 	"time"
-  "encoding/json"
-    "os"
 )
 
 type Block struct {
@@ -79,60 +78,42 @@ func validateBlockchain(blockchain []Block) bool {
 
 	return true
 }
+
 func main() {
-    var blockchain []Block
+	filename := "blockchain.json"
 
-    data, err := os.ReadFile("blockchain.json")
+	blockchain, err := loadBlockchain(filename)
 
-    if os.IsNotExist(err) {
-        genesis := createGenesisBlock()
-        block1 := createBlock(genesis, "XPRIUM GOLD Block 1")
-        block2 := createBlock(block1, "XPRIUM GOLD Block 2")
+	if os.IsNotExist(err) {
+		genesis := createGenesisBlock()
+		block1 := createBlock(genesis, "XPRIUM GOLD Block 1")
+		block2 := createBlock(block1, "XPRIUM GOLD Block 2")
 
-        blockchain = []Block{genesis, block1, block2}
+		blockchain = []Block{genesis, block1, block2}
 
-        data, err = json.MarshalIndent(blockchain, "", "  ")
-        if err != nil {
-            fmt.Println(err)
-            return
-        }
+		if err := saveBlockchain(filename, blockchain); err != nil {
+			fmt.Println(err)
+			return
+		}
 
-        err = os.WriteFile("blockchain.json", data, 0644)
-        if err != nil {
-            fmt.Println(err)
-            return
-        }
+		fmt.Println("Blockchain saved successfully.")
+	} else if err != nil {
+		fmt.Println(err)
+		return
+	} else {
+		fmt.Println("Blockchain loaded successfully.")
+	}
 
-        fmt.Println("Blockchain saved successfully.")
-    } else if err != nil {
-        fmt.Println(err)
-        return
-    } else {
-        err = json.Unmarshal(data, &blockchain)
-        if err != nil {
-            fmt.Println(err)
-            return
-        }
+	fmt.Println("=== XPRIUM GOLD BLOCKCHAIN ===")
 
-        fmt.Println("Blockchain loaded successfully.")
-    }
+	for _, block := range blockchain {
+		fmt.Println("------------------------------")
+		fmt.Println("Index:", block.Index)
+		fmt.Println("Timestamp:", block.Timestamp)
+		fmt.Println("Data:", block.Data)
+		fmt.Println("Previous Hash:", block.PreviousHash)
+		fmt.Println("Hash:", block.Hash)
+	}
 
-    if len(blockchain) == 0 || !validateBlockchain(blockchain) {
-        fmt.Println("Invalid blockchain.")
-        return
-    }
-
-    fmt.Println("=== XPRIUM GOLD BLOCKCHAIN ===")
-
-    for _, block := range blockchain {
-        fmt.Println("--------------------------------")
-        fmt.Println("Index:", block.Index)
-        fmt.Println("Timestamp:", block.Timestamp)
-        fmt.Println("Data:", block.Data)
-        fmt.Println("Previous Hash:", block.PreviousHash)
-        fmt.Println("Hash:", block.Hash)
-    }
-
-    fmt.Println("Blockchain Valid:", validateBlockchain(blockchain))
-
-    }
+	fmt.Println("Blockchain Valid:", validateBlockchain(blockchain))
+}
